@@ -37,11 +37,24 @@
             align-items: center;
             padding: 20px;
             text-align: center;
+            position: relative;
         }
 
-        /* PAGE 1: Greetings */
+        /* PAGE 1: Greetings & Ambient Floating Animation */
         #page1 {
             background: linear-gradient(135deg, #ffe3e3 0%, #ffd1d1 100%);
+            overflow: hidden;
+        }
+
+        /* Collage Wrapper Area to hold everything together */
+        .collage-container {
+            position: relative;
+            width: 100%;
+            max-width: 1200px;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
         }
 
         .greeting-box {
@@ -50,14 +63,16 @@
             display: flex;
             flex-direction: column;
             align-items: center;
+            position: relative;
+            z-index: 10; /* Keeps center text & photo above background collage */
         }
 
-        /* Portrait Photo Holder on Home Page */
+        /* Center Main Photo */
         .profile-pic {
             width: 180px;
-            height: 240px; /* Perfect 3:4 portrait ratio */
+            height: 240px;
             object-fit: cover;
-            border-radius: 20px; /* Clean, modern rounded rectangles */
+            border-radius: 20px;
             border: 6px solid white;
             box-shadow: 0 10px 25px rgba(214, 48, 49, 0.15);
             margin-bottom: 25px;
@@ -89,11 +104,69 @@
             cursor: pointer;
             box-shadow: 0 4px 15px rgba(214, 48, 49, 0.3);
             transition: transform 0.2s, background-color 0.2s;
+            animation: pulseButton 2s infinite ease-in-out;
         }
 
         .btn-next:hover {
             transform: scale(1.05);
             background-color: #b82324;
+        }
+
+        /* --- COLLAGE DESIGN STYLING --- */
+        .collage-img {
+            position: absolute;
+            width: 130px;
+            height: 170px;
+            object-fit: cover;
+            border: 5px solid white;
+            border-bottom: 15px solid white; /* Polaroid style cutout */
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            border-radius: 4px;
+            z-index: 2;
+            transition: transform 0.3s, z-index 0.3s;
+            animation: fadeInDown 1.5s ease;
+        }
+
+        .collage-img:hover {
+            transform: scale(1.1) rotate(0deg) !important;
+            z-index: 20;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Absolute positions for the 6 side photos */
+        .img-left-1 { left: 5%; top: 15%; transform: rotate(-12deg); }
+        .img-left-2 { left: 10%; top: 45%; transform: rotate(8deg); }
+        .img-left-3 { left: 4%; bottom: 12%; transform: rotate(-5deg); }
+
+        .img-right-1 { right: 5%; top: 12%; transform: rotate(10deg); }
+        .img-right-2 { right: 8%; top: 48%; transform: rotate(-8deg); }
+        .img-right-3 { right: 3%; bottom: 15%; transform: rotate(6deg); }
+
+        /* Responsive scaling down for smaller laptop/tablet screens */
+        @media (max-width: 1024px) {
+            .collage-img {
+                width: 100px;
+                height: 130px;
+            }
+        }
+
+        /* On mobile devices, hide or neatly arrange the collage so it doesn't overlap text */
+        @media (max-width: 768px) {
+            .collage-img {
+                display: none; /* Safely hides background collage layout on narrow mobile screens */
+            }
+        }
+
+        /* CSS Floating Ambient Items Container */
+        .floating-bg-item {
+            position: absolute;
+            bottom: -50px;
+            font-size: 24px;
+            user-select: none;
+            pointer-events: none;
+            z-index: 1;
+            animation: floatUp 6s linear infinite;
+            opacity: 0;
         }
 
         /* PAGE 2: Letter & Photos */
@@ -128,12 +201,12 @@
             grid-template-columns: 1fr 1fr;
             gap: 15px;
             margin-bottom: 40px;
-            align-items: start; /* Prevents stretching images vertically */
+            align-items: start;
         }
 
         .gallery img {
             width: 100%;
-            height: auto; /* Lets the image scale naturally without cropping */
+            height: auto;
             display: block;
             border-radius: 10px;
             box-shadow: 0 5px 15px rgba(0,0,0,0.08);
@@ -152,10 +225,29 @@
             visibility: hidden;
         }
 
-        /* Animations */
+        /* Keyframe Animations */
         @keyframes fadeInDown {
             from { opacity: 0; transform: translateY(-20px); }
             to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulseButton {
+            0% { transform: scale(1); box-shadow: 0 4px 15px rgba(214, 48, 49, 0.3); }
+            50% { transform: scale(1.04); box-shadow: 0 6px 22px rgba(214, 48, 49, 0.5); }
+            100% { transform: scale(1); box-shadow: 0 4px 15px rgba(214, 48, 49, 0.3); }
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% {
+                transform: translateY(-105vh) translateX(50px) rotate(20deg);
+                opacity: 0;
+            }
         }
     </style>
 </head>
@@ -163,16 +255,33 @@
 
     <div class="wrapper" id="mainWrapper">
         
+        <!-- PAGE 1: THE GREETING + COLLAGE -->
         <section class="page" id="page1">
-            <div class="greeting-box">
-                <img src="myhon.jpg" alt="Birthday Girl" class="profile-pic">
-                
-                <h1>Happy Birthday, My Hon! 🎂</h1>
-                <p>In a world full of variables, you are my favorite constant. I made a little something for you.</p>
-                <button class="btn-next" onclick="nextPage()">Click Me ❤️</button>
+            
+            <div class="collage-container">
+                <!-- 3 Left Collage Images -->
+                <img src="c1.jpg" alt="Collage 1" class="collage-img img-left-1">
+                <img src="c2.jpg" alt="Collage 2" class="collage-img img-left-2">
+                <img src="c3.jpg" alt="Collage 3" class="collage-img img-left-3">
+
+                <!-- Center UI Content Panel -->
+                <div class="greeting-box">
+                    <img src="myhon.jpg" alt="Birthday Girl" class="profile-pic">
+                    
+                    <h1>Happy Birthday, My Hon! 🎂</h1>
+                    <p>In a world full of variables, you are my favorite constant. I made a little something for you.</p>
+                    <button class="btn-next" onclick="nextPage()">Click Me ❤️</button>
+                </div>
+
+                <!-- 3 Right Collage Images -->
+                <img src="c4.jpg" alt="Collage 4" class="collage-img img-right-1">
+                <img src="c5.jpg" alt="Collage 5" class="collage-img img-right-2">
+                <img src="c6.jpg" alt="Collage 6" class="collage-img img-right-3">
             </div>
+
         </section>
 
+        <!-- PAGE 2: THE CONTENT -->
         <section class="page" id="page2">
             <div class="container">
                 
@@ -227,6 +336,7 @@
 
     </div>
 
+    <!-- Canvas Confetti Library Loader -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
     <script>
@@ -241,7 +351,7 @@
             player = new YT.Player('audio-container', {
                 height: '0',
                 width: '0',
-                videoId: '1XCUX4mkE4g', // <--- FIXED: Isolated raw ID string to avoid crashes
+                videoId: '1XCUX4mkE4g',
                 playerVars: {
                     'playsinline': 1,
                     'controls': 0,
@@ -252,15 +362,35 @@
             });
         }
 
+        // Programmatically generate floating background elements
+        function createAmbientBackground() {
+            const page1 = document.getElementById('page1');
+            const items = ['🎈', '❤️', '✨', '🎈', '💖'];
+            const maxItems = 15;
+
+            for (let i = 0; i < maxItems; i++) {
+                const span = document.createElement('span');
+                span.className = 'floating-bg-item';
+                span.innerText = items[Math.floor(Math.random() * items.length)];
+                
+                span.style.left = Math.random() * 100 + '%';
+                span.style.animationDelay = Math.random() * 5 + 's';
+                span.style.animationDuration = 5 + Math.random() * 5 + 's';
+                span.style.fontSize = 16 + Math.random() * 20 + 'px';
+                
+                page1.appendChild(span);
+            }
+        }
+
+        createAmbientBackground();
+
         function triggerConfettiExplosion() {
-            // Left side cannon blast
             confetti({
                 particleCount: 150,
                 spread: 80,
                 origin: { x: 0, y: 0.8 },
                 colors: ['#d63031', '#ffe3e3', '#ffd1d1', '#ff7675']
             });
-            // Right side cannon blast
             confetti({
                 particleCount: 150,
                 spread: 80,
@@ -270,18 +400,14 @@
         }
 
         function nextPage() {
-            // 1. Fire the modern birthday celebration confetti explosion
             triggerConfettiExplosion();
 
-            // 2. Immediately trigger the background YouTube audio playback on user click interaction
             if (player && typeof player.playVideo === 'function') {
                 player.playVideo();
             }
 
-            // 3. Slide the wrapper over by 50% (revealing page 2)
             document.getElementById('mainWrapper').style.transform = 'translateX(-50%)';
             
-            // 4. Re-enables scrolling on Page 2 since it has long text/content
             setTimeout(() => {
                 document.body.style.overflowY = 'auto';
                 document.documentElement.style.overflowY = 'auto';
