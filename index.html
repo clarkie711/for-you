@@ -123,26 +123,26 @@
         }
 
         /* Photo Gallery Styling */
-.gallery {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 15px;
-    margin-bottom: 40px;
-    align-items: start; /* Prevents stretching images vertically */
-}
+        .gallery {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 40px;
+            align-items: start; /* Prevents stretching images vertically */
+        }
 
-.gallery img {
-    width: 100%;
-    height: auto; /* Lets the image scale naturally without cropping */
-    display: block;
-    border-radius: 10px;
-    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
-    transition: transform 0.3s;
-}
+        .gallery img {
+            width: 100%;
+            height: auto; /* Lets the image scale naturally without cropping */
+            display: block;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s;
+        }
 
-.gallery img:hover {
-    transform: scale(1.03);
-}
+        .gallery img:hover {
+            transform: scale(1.03);
+        }
 
         /* Hidden Audio Element Container */
         #audio-container {
@@ -227,6 +227,8 @@
 
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
     <script>
         // Load the YouTube Iframe Player API asynchronously
         var tag = document.createElement('script');
@@ -235,31 +237,51 @@
         firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
 
         var player;
-function onYouTubeIframeAPIReady() {
-    player = new YT.Player('audio-container', {
-        height: '0',
-        width: '0',
-        videoId: 'https://youtu.be/1XCUX4mkE4g?list=RD1XCUX4mkE4g&t', // <--- Replace with your actual YouTube Video ID
-        playerVars: {
-            'playsinline': 1,
-            'controls': 0,
-            'disablekb': 1,
-            'modestbranding': 1,
-            'start': 99 // <--- Change this to your desired start time in SECONDS
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('audio-container', {
+                height: '0',
+                width: '0',
+                videoId: '1XCUX4mkE4g', // <--- FIXED: Isolated raw ID string to avoid crashes
+                playerVars: {
+                    'playsinline': 1,
+                    'controls': 0,
+                    'disablekb': 1,
+                    'modestbranding': 1,
+                    'start': 99
+                }
+            });
         }
-    });
-}
+
+        function triggerConfettiExplosion() {
+            // Left side cannon blast
+            confetti({
+                particleCount: 150,
+                spread: 80,
+                origin: { x: 0, y: 0.8 },
+                colors: ['#d63031', '#ffe3e3', '#ffd1d1', '#ff7675']
+            });
+            // Right side cannon blast
+            confetti({
+                particleCount: 150,
+                spread: 80,
+                origin: { x: 1, y: 0.8 },
+                colors: ['#d63031', '#ffe3e3', '#ffd1d1', '#ff7675']
+            });
+        }
 
         function nextPage() {
-            // 1. Immediately trigger the background YouTube audio playback on user click interaction
+            // 1. Fire the modern birthday celebration confetti explosion
+            triggerConfettiExplosion();
+
+            // 2. Immediately trigger the background YouTube audio playback on user click interaction
             if (player && typeof player.playVideo === 'function') {
                 player.playVideo();
             }
 
-            // 2. Slide the wrapper over by 50% (revealing page 2)
+            // 3. Slide the wrapper over by 50% (revealing page 2)
             document.getElementById('mainWrapper').style.transform = 'translateX(-50%)';
             
-            // 3. Re-enables scrolling on Page 2 since it has long text/content
+            // 4. Re-enables scrolling on Page 2 since it has long text/content
             setTimeout(() => {
                 document.body.style.overflowY = 'auto';
                 document.documentElement.style.overflowY = 'auto';
